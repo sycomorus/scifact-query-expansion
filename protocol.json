@@ -1,0 +1,14 @@
+{
+  "research_question": "科学论断的证据文献检索中，生成式查询扩展是否有效，保留原查询的权重能否减轻查询漂移？",
+  "dataset": "Official BEIR SciFact, full corpus and all 300 test queries",
+  "generator": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "generation": {"prompt": "qe_ir/generate.py::PROMPT", "do_sample": false, "max_new_tokens": 128, "batch_size": 8},
+  "retrieval": {"k1": 1.2, "b": 0.75, "top_k": 100, "query_tf": "linear"},
+  "methods": ["bm25", "prf_tfidf", "pseudo_only", "q2doc_n1", "q2doc_n5", "q2doc_n10"],
+  "prf": {"top_docs": 3, "top_new_terms": 10, "feedback_mass": 0.5},
+  "primary_comparison": {"method": "q2doc_n5", "baseline": "bm25", "metric": "ndcg@10"},
+  "secondary_metrics": ["mrr@10", "recall@10", "recall@100"],
+  "diagnostics": ["paired query bootstrap, 10000 resamples, seed 42", "win/tie/loss counts", "positive and negative cases", "generation truncation and throughput"],
+  "policy": "No tuning on test labels. n=5 is fixed from the reading; n=0,1,10 are exploratory ablations. Training split is downloaded but unused. Local protocol, not a public preregistration. Baselines were checked before LLM generation; no expansion results informed the chosen settings."
+}

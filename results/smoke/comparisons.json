@@ -1,0 +1,62 @@
+{
+  "prf_tfidf_vs_bm25": {
+    "mean_delta": -0.03060728046213452,
+    "ci95_low": -0.1552864826716231,
+    "ci95_high": 0.10779406194856891,
+    "wins": 1,
+    "ties": 4,
+    "losses": 3,
+    "samples": 10000,
+    "seed": 42
+  },
+  "pseudo_only_vs_bm25": {
+    "mean_delta": -0.2557360299201322,
+    "ci95_low": -0.4653278055154178,
+    "ci95_high": -0.050905169438480426,
+    "wins": 2,
+    "ties": 2,
+    "losses": 4,
+    "samples": 10000,
+    "seed": 42
+  },
+  "q2doc_n1_vs_bm25": {
+    "mean_delta": 0.017330860481651736,
+    "ci95_low": 0.0,
+    "ci95_high": 0.04332715120412934,
+    "wins": 2,
+    "ties": 6,
+    "losses": 0,
+    "samples": 10000,
+    "seed": 42
+  },
+  "q2doc_n5_vs_bm25": {
+    "mean_delta": 0.017330860481651736,
+    "ci95_low": 0.0,
+    "ci95_high": 0.04332715120412934,
+    "wins": 2,
+    "ties": 6,
+    "losses": 0,
+    "samples": 10000,
+    "seed": 42
+  },
+  "q2doc_n10_vs_bm25": {
+    "mean_delta": 0.008665430240825868,
+    "ci95_low": 0.0,
+    "ci95_high": 0.025996290722477604,
+    "wins": 1,
+    "ties": 7,
+    "losses": 0,
+    "samples": 10000,
+    "seed": 42
+  },
+  "q2doc_n5_vs_q2doc_n1": {
+    "mean_delta": 0.0,
+    "ci95_low": 0.0,
+    "ci95_high": 0.0,
+    "wins": 0,
+    "ties": 8,
+    "losses": 0,
+    "samples": 10000,
+    "seed": 42
+  }
+}

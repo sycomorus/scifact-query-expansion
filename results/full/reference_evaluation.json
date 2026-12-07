@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "reference_package": "pytrec-eval-terrier",
+  "version": "0.5.10",
+  "per_query_metric_values_checked": 7200,
+  "max_absolute_error": 1.1102230246251565e-16,
+  "note": "Exact serialized rank order encoded as reciprocal-rank scores for tie consistency. MRR@10 checked with recip_rank on rankings truncated to 10."
+}

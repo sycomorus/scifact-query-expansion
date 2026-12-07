@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "documents": 5183,
+  "queries": 300,
+  "methods": [
+    "bm25",
+    "prf_tfidf",
+    "pseudo_only",
+    "q2doc_n1",
+    "q2doc_n5",
+    "q2doc_n10"
+  ],
+  "rankings_checked": 1800,
+  "checks": [
+    "input/code/cache hashes",
+    "complete query coverage",
+    "TREC format and score order",
+    "ranking depth and duplicate documents",
+    "per-query and aggregate metrics",
+    "paired bootstrap reproducibility"
+  ],
+  "output_sha256": {
+    "bm25.trec": "064e4a23e176c55010be4253d62b9148e5e2f64b3ce5df48a5117d62bfe0138e",
+    "cases.md": "a1470be69791b82d0e3971db9278d718e5cef9c236cb33da898b371e7abdcd7b",
+    "comparisons.json": "4992cfdf27277c6ec66c5d7d30fb1cdb64e764263e9f02d6c3b17caa0f708dd6",
+    "experiment_notes.md": "fc81c3f65e937979a6c4109997c04db8319bdb547b5c609110fe90e424d402b8",
+    "manifest.json": "19631de8ea7da8ddc74451b11fb275b53ba3fec102feb6f4daf54e49786904ae",
+    "metrics.pdf": "1510b389b283c76d3b86f1bd77fe3a82a300e24a4b3559fb935bb11e9fb76f50",
+    "metrics.png": "7784452893247a46567faed179c2e341c408286b16f596bef670075d3cc2f4a3",
+    "per_query.csv": "c89a50962b6ef3940df46501d266476e17359d78a1529730d9b5a871c25d8b0d",
+    "prf_tfidf.trec": "1939b39d58ede8b1b82dcdbaeb5a70cb527880e07ac9e480221deb43396396d0",
+    "pseudo_only.trec": "bf59a09d18878f2bbb070587a675c0df0ba46af61baa8493d9d9781153d178f0",
+    "q2doc_n1.trec": "4b30e91cd461158f6226672287bc3f57119406620a89c24da84654eb4d3d698a",
+    "q2doc_n10.trec": "d3bf227e6ab328b2d1b80fcc0a560c7640d5df600584e0267ceed5b73da15f69",
+    "q2doc_n5.trec": "faf1ab3903d97f08a8bad96842484d05e2d7fe728d11548075024f2b260c0705",
+    "reference_evaluation.json": "0d69d7110e61db936729df1c89923f2a13001d9da26c76468dfdb87a69f96cb5",
+    "summary.csv": "809d27fb119d3bff94322cf01f1489386e6da77bcf915c328757bb74763e770b"
+  }
+}

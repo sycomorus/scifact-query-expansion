@@ -1,0 +1,38 @@
+{
+  "config": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "system": "You write hypothetical scientific abstracts for a literature retrieval system.",
+    "prompt_template": "Write a short hypothetical scientific abstract (60-90 words) relevant to the claim below.\nInclude biomedical terminology and alternative expressions that would help find research supporting or refuting the claim.\nPreserve the entities and the topic. Do not invent paper titles, author names, citations or numerical results.\nOutput only the abstract, without a preamble. This text is a search aid, not factual evidence.\n\nClaim: {query}",
+    "split": "test",
+    "query_ids": [
+      "1",
+      "100",
+      "1012",
+      "1014",
+      "1019",
+      "1020",
+      "1021",
+      "1024"
+    ],
+    "queries_sha256": "8ff84a7c903f722981cd8d595c022660140c51867b27608a6d4910db86080313",
+    "max_new_tokens": 128,
+    "batch_size": 8,
+    "do_sample": false,
+    "num_beams": 1,
+    "seed": 42
+  },
+  "sessions": [
+    {
+      "device": "cuda:1",
+      "dtype": "torch.float16",
+      "python": "3.12.16",
+      "torch": "2.8.0+cu128",
+      "transformers": "4.51.3",
+      "model_load_seconds": 9.284222399815917,
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "generated_queries": 8,
+      "generation_seconds": 3.108098544878885
+    }
+  ]
+}
