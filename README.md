@@ -1,8 +1,19 @@
 # 科学论断的证据文献检索：伪文档查询扩展与查询漂移
 
-本项目延续 `../reading/` 对 HyDE、Query2doc 的阅读，研究一个具体问题：**面对科学论断，生成一段假想科学摘要，能否帮助 BM25 找到支持或反驳该论断的真实文献？提高原查询权重，能否减少扩展导致的退化？**
+本项目延续课程前期对 HyDE、Query2doc 的阅读，研究一个具体问题：**面对科学论断，生成一段假想科学摘要，能否帮助 BM25 找到支持或反驳该论断的真实文献？提高原查询权重，能否减少扩展导致的退化？**
 
 输入是英文科学论断和固定文献库，输出是排序后的真实文献。作业实现的是信息检索；不训练事实判别器，也不把生成文本作为证据答案。
+
+GitHub 仓库：[sycomorus/scifact-query-expansion](https://github.com/sycomorus/scifact-query-expansion)（私有）。
+
+中英文课程项目报告采用 ACM SIGIR 常用的 `acmart/sigconf` 双栏版式：
+
+- [中文版 PDF（7 页）](output/project_report_zh.pdf)
+- [英文版 PDF（8 页）](output/project_report_en.pdf)
+- [可编辑 LaTeX 源码包](output/report_sources.zip)
+- [报告编译与证据说明](reports/README.txt)
+
+在项目根目录执行 `bash build_reports.sh` 可重新编译两版并检查均不少于 6 页。表格和图的生成输入来自已保存的真实实验，不需要为编译报告重新调用模型。
 
 ## 选题理由与边界
 
@@ -178,4 +189,4 @@ project/
 
 检索耗时只作本实现的运行记录，不含建索引、模型下载、加载和生成。共享机器负载、分词缓存与 Python 实现都影响耗时，不应拿来与论文的检索引擎延迟直接比较。生成会话记录为批量生成的摊销用时，不是在线单请求延迟。
 
-与本项目直接对应的核心阅读：[Query2doc, EMNLP 2023](https://aclanthology.org/2023.emnlp-main.585/)。HyDE 的背景和方法区别见 [HyDE, ACL 2023](https://aclanthology.org/2023.acl-long.99/)；两篇论文的本地文本和阅读分析均已保留在 `../reading/`。
+与本项目直接对应的核心阅读：[Query2doc, EMNLP 2023](https://aclanthology.org/2023.emnlp-main.585/)。HyDE 的背景和方法区别见 [HyDE, ACL 2023](https://aclanthology.org/2023.acl-long.99/)；本地课程工作区的 `../reading/` 保留了阅读分析，本 Git 仓库只包含本次实验项目及报告。

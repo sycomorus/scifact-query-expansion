@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "layout": "acmart sigconf, nonacm; unmodified body size and margins",
+  "reports": {
+    "zh": {
+      "file": "project_report_zh.pdf",
+      "pages": 7,
+      "pdf_sha256": "403415c7120d6af547c890c16531ed8aafc7fe36c52457428294746bc96d2c6f",
+      "source_sha256": "60c4483e992a629b6eaa20a4231e4ded7fb3068a9323f7c7671ad918bbafc34a",
+      "characters_by_page": [
+        4515,
+        4934,
+        4917,
+        6727,
+        4346,
+        4875,
+        5207
+      ],
+      "undefined_references": 0,
+      "overfull_boxes": 0,
+      "all_fonts_embedded": true,
+      "font_warnings": 0
+    },
+    "en": {
+      "file": "project_report_en.pdf",
+      "pages": 8,
+      "pdf_sha256": "9d356c0f875cf9184269e7ce23e7c78ed7b817aa4b8e72b89c4ccc2a8a26661c",
+      "source_sha256": "19e3cf0be4f3e29ca12404a1fca08fd73e6978415eed8496047c7909a9baa11e",
+      "characters_by_page": [
+        6975,
+        7314,
+        7063,
+        7672,
+        8318,
+        5885,
+        8605,
+        9459
+      ],
+      "undefined_references": 0,
+      "overfull_boxes": 0,
+      "all_fonts_embedded": true,
+      "font_warnings": 0
+    }
+  },
+  "source_archive": {
+    "file": "report_sources.zip",
+    "sha256": "0f7c858d06c96bb333ec19ac5e71af4336ce359d88a3b709bc2617fe220da830"
+  }
+}

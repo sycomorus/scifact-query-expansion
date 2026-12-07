@@ -1,0 +1,104 @@
+{
+  "strata": {
+    "perfect": {
+      "queries": 157,
+      "methods": {
+        "bm25": {
+          "ndcg@10": 1.0,
+          "wins": 0,
+          "ties": 157,
+          "losses": 0
+        },
+        "q2doc_n1": {
+          "ndcg@10": 0.9552681378003229,
+          "wins": 0,
+          "ties": 143,
+          "losses": 14
+        },
+        "q2doc_n5": {
+          "ndcg@10": 0.9827106912192914,
+          "wins": 0,
+          "ties": 150,
+          "losses": 7
+        },
+        "q2doc_n10": {
+          "ndcg@10": 0.9929477022975438,
+          "wins": 0,
+          "ties": 154,
+          "losses": 3
+        }
+      }
+    },
+    "partial": {
+      "queries": 97,
+      "methods": {
+        "bm25": {
+          "ndcg@10": 0.5052617924887425,
+          "wins": 0,
+          "ties": 97,
+          "losses": 0
+        },
+        "q2doc_n1": {
+          "ndcg@10": 0.5537214964725219,
+          "wins": 39,
+          "ties": 33,
+          "losses": 25
+        },
+        "q2doc_n5": {
+          "ndcg@10": 0.5640695710700859,
+          "wins": 34,
+          "ties": 48,
+          "losses": 15
+        },
+        "q2doc_n10": {
+          "ndcg@10": 0.5534705573161818,
+          "wins": 29,
+          "ties": 54,
+          "losses": 14
+        }
+      }
+    },
+    "zero": {
+      "queries": 46,
+      "methods": {
+        "bm25": {
+          "ndcg@10": 0.0,
+          "wins": 0,
+          "ties": 46,
+          "losses": 0
+        },
+        "q2doc_n1": {
+          "ndcg@10": 0.08763536805839184,
+          "wins": 8,
+          "ties": 38,
+          "losses": 0
+        },
+        "q2doc_n5": {
+          "ndcg@10": 0.05081990124728093,
+          "wins": 7,
+          "ties": 39,
+          "losses": 0
+        },
+        "q2doc_n10": {
+          "ndcg@10": 0.032828030475461185,
+          "wins": 5,
+          "ties": 41,
+          "losses": 0
+        }
+      }
+    }
+  },
+  "mean_query_terms": 9.526666666666667,
+  "mean_pseudo_terms": 28.19,
+  "mean_original_token_mass": {
+    "1": 0.2818950430642296,
+    "5": 0.6299150525721072,
+    "10": 0.7620515086070601
+  },
+  "input_sha256": {
+    "summary.csv": "809d27fb119d3bff94322cf01f1489386e6da77bcf915c328757bb74763e770b",
+    "per_query.csv": "c89a50962b6ef3940df46501d266476e17359d78a1529730d9b5a871c25d8b0d",
+    "comparisons.json": "4992cfdf27277c6ec66c5d7d30fb1cdb64e764263e9f02d6c3b17caa0f708dd6"
+  },
+  "status": "Derived descriptive analysis; strata inspected after the main evaluation."
+}

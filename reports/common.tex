@@ -1,0 +1,35 @@
+% ACM SIGIR proceedings layout; the course report is not an ACM publication.
+\documentclass[sigconf,nonacm,screen,balance=false]{acmart}
+\usepackage{amsmath}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage{xurl}
+\usepackage{flushend}
+\usepackage{enumitem}
+\definecolor{inkblue}{HTML}{244A66}
+\definecolor{pale}{HTML}{EFF4F7}
+\definecolor{warm}{HTML}{986331}
+\hypersetup{colorlinks=true,linkcolor=inkblue,citecolor=inkblue,urlcolor=inkblue}
+\settopmatter{printacmref=false,printfolios=true}
+\setcopyright{none}
+\acmDOI{}
+\acmISBN{}
+\renewcommand{\shortauthors}{Z. Zhou}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\hy}{\textsc{HyDE}}
+\newcommand{\qd}{\textsc{Query2doc}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\concat}{\operatorname{concat}}
+\newcommand{\topk}{\operatorname{TopK}}
+\newcommand{\ndcg}{\operatorname{nDCG}}
+\newcommand{\bm}{\operatorname{BM25}}
+\newcommand{\repo}{\url{https://github.com/sycomorus/scifact-query-expansion}}
+\makeatletter
+\newcommand{\tabledata}[1]{\@@input{#1}}
+\makeatother
+\newcommand{\reportnote}[1]{\par\smallskip\noindent\colorbox{pale}{\parbox{\dimexpr\columnwidth-2\fboxsep\relax}{\small #1}}\par\smallskip}
+\tikzset{box/.style={draw=inkblue!65,fill=pale,rounded corners=2pt,align=center,minimum height=10mm,font=\small},arr/.style={-{Stealth[length=2mm]},thick,inkblue}}
+\emergencystretch=1em
+\AtBeginDocument{\frenchspacing}

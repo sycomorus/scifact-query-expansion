@@ -1,0 +1,308 @@
+\input{common}
+\title[Anchoring Pseudo-Document Expansion for Scientific Evidence Retrieval]{Anchoring Pseudo-Document Query Expansion for Scientific Evidence Retrieval: Ranking Gains and Query Drift}
+\author{Zetong Zhou (Student ID: BY2606612)}
+\renewcommand{\shortauthors}{Z. Zhou}
+\begin{document}
+\begin{abstract}
+Scientific claims and evidence-bearing abstracts often describe the same subject with different expressions. Building on a reading of HyDE and Query2doc, this project investigates whether locally generated pseudo-documents improve lexical evidence retrieval, and how the weight of the original query changes its benefits and risks. We evaluate six methods on all 300 test queries and 5,183 documents in BEIR SciFact, holding the corpus, tokenizer, and BM25 index fixed. A local Qwen2.5-1.5B-Instruct model generates one hypothetical abstract per claim without evidence documents or relevance labels in its prompt. The prespecified method, concatenating the pseudo-document with five repetitions of the original query, improves nDCG@10 from 0.6867 to 0.7045. The paired mean difference is 0.0178, with a query-bootstrap 95\% interval of $[0.0050,0.0311]$; 41 queries improve and 22 deteriorate. Using only the pseudo-document reduces nDCG@10 to 0.6145. Five repetitions have a higher point estimate than direct concatenation, but their paired difference interval includes zero. Case inspection identifies useful terminology additions alongside abbreviation reinterpretation, mechanism contamination, and altered qualifiers. All 7,200 per-query metric values agree with an independent evaluation implementation. Cached generations, rankings, code, and report sources make the observed experiment reproducible. This is a controlled Query2doc-style course project, not a strict replication of the original paper.
+\end{abstract}
+\ccsdesc[500]{Information systems~Query reformulation}
+\ccsdesc[500]{Information systems~Retrieval models and ranking}
+\ccsdesc[300]{Information systems~Evaluation of retrieval results}
+\keywords{query expansion, scientific evidence retrieval, pseudo-documents, BM25, query drift, reproducibility}
+\maketitle
+
+\section{Introduction}
+\subsection{Turning a Reading Question into an Experiment}
+A claim can state a conclusion in a few words, whereas an evidence-bearing abstract describes a research population, mechanism, and experimental context. For example, ``Statins decrease blood cholesterol'' names a drug class, an outcome, and a direction of effect. Related scientific writing may additionally discuss lipoproteins, cholesterol synthesis, or cardiovascular research. A lexical retriever cannot obtain matching signals from useful terms that the query does not contain. Query expansion attempts to supply these expressions while preserving the information need.
+
+The preceding course reading focused on generating pseudo-documents before retrieval, especially HyDE and Query2doc\cite{gao2023hyde,wang2023query2doc}. HyDE primarily uses hypothetical-document embeddings, whereas Query2doc retains the original query and combines it with generated text. Their mechanisms motivate a practical tension: a pseudo-document may fill a vocabulary gap, but it may also turn an uncertain claim into a fluent account of a different subject. An aggregate improvement alone does not reveal which queries pay for this additional context.
+
+We study \textbf{scientific evidence retrieval}: ranking real abstracts that support or refute an English claim. BEIR SciFact provides a fixed corpus and public relevance judgments for complete evaluation and individual inspection. It is measurable, unlike a few constructed examples, and smaller than a Web collection. The scope is retrieval, not answer generation or truth classification.
+
+\subsection{Research Questions and Scope}
+We ask three questions. \emph{RQ1:} Can a small local instruction model's pseudo-abstract improve evidence ranking under a fixed lexical retriever? \emph{RQ2:} Does increasing the weight of the original query reduce deterioration, and what benefits might it sacrifice? \emph{RQ3:} Which failure patterns and computational costs limit the practical interpretation of average gains? These questions concern relevant real documents, rather than the fluency of generated text.
+
+The contribution is a complete, inspectable course experiment: a posting-list BM25 implementation with explicit query-term-frequency weights; a simple pseudo-relevance-feedback baseline; six controlled comparisons sharing one generation cache; and evaluation of ranking quality, recall, paired differences, and individual regressions. The repository is \repo. Every experimental value reported here comes from the saved run artifacts, rather than being copied from the reading papers.
+
+This project studies a retrieval mechanism rather than proposing a new architecture or fine-tuning a generator. A small open model, zero-shot prompt, and explicit BM25 weights provide a controlled, resource-limited experiment. Their differences from Query2doc preclude strict score replication. No dense encoder is implemented, so pseudo-only BM25 is not HyDE.
+
+\section{Background and Related Work}
+\subsection{Lexical Retrieval and Expansion Sources}
+BM25 combines term discrimination, document-term-frequency saturation, and document-length normalization\cite{robertson2009bm25}. It provides a useful baseline without relevance training and permits examination of whether a new term can affect a document's score. Its principal difficulty here is vocabulary mismatch: an abstract may discuss the relevant relationship with expressions absent from the claim. Stemming addresses some morphological variation, but does not independently supply concepts, scientific context, or entity aliases.
+
+Traditional pseudo-relevance feedback retrieves first and then extracts expansion information from highly ranked documents. This makes its evidence source dependent on the initial ranking. When that ranking is useful, feedback may supply domain terminology; when it is off-topic, the same process may amplify a mistake. We implement a transparent TF-IDF feedback method to contrast terms taken from initial real documents with terms generated by a language model. It is not RM3 and is not intended to represent the best achievable classical feedback system.
+
+\subsection{Two Uses of Hypothetical Documents}
+HyDE generates a hypothetical document and encodes it into the same space as real documents\cite{gao2023hyde}. Its central move is to convert a difficult question-to-document match into a document-similarity problem. Generated details can be imperfect while the overall context remains useful. However, compression into an embedding is not an automatic factual correction mechanism; an incorrect central interpretation can still move the representation toward the wrong neighborhood.
+
+Query2doc instead treats generated content as an expansion module for existing retrievers\cite{wang2023query2doc}. In its sparse route, repeating the original query increases the relative influence of its terms. The original paper uses few-shot demonstrations containing relevance supervision. Our fixed zero-shot instruction changes that resource condition while retaining the mechanism of original-query and pseudo-document terms contributing jointly to lexical scoring. Later work such as MUGI examines generations, weights, and integration choices\cite{zhang2024mugi}, reinforcing that fusion is itself a substantive design decision.
+
+Both routes distinguish search representations from evidence. Returning actual documents ensures existence, not relevance. We therefore evaluate judged evidence ranks rather than whether a pseudo-abstract sounds correct. Contradicting documents can be as relevant as supporting documents, which matters when interpreting generated polarity changes.
+
+\section{Task, Data, and Information Boundaries}
+\subsection{Retrieval Task}
+Let $\D=\{d_1,\ldots,d_N\}$ be a fixed document collection, where each document concatenates its title and abstract. For an input claim $q$, a retriever scores $s(q,d)$ and returns the top $K$ real documents. The public judgments identify a relevant set $\mathcal{G}_q$ for each query. Our objective is to improve the positions and coverage of $\mathcal{G}_q$ in this fixed corpus. We neither insert synthetic documents into $\D$ nor classify evidence as supporting or refuting the claim.
+
+The original SciFact task also includes evidence-sentence and stance identification\cite{wadden2020scifact}. We use only its document-retrieval component as standardized by BEIR\cite{thakur2021beir}. A paper refuting a claim that a factor has no effect can still be an excellent retrieval result. Thus, agreement with the claim is not the relevance criterion, and changing the generated stance does not by itself establish a retrieval failure.
+
+\begin{table}[t]
+\caption{Observed counts after downloading and checking BEIR SciFact. All test queries are evaluated.}
+\label{tab:data}
+\centering\begin{tabular}{lr}\toprule
+Item & Count\\\midrule
+Documents with titles and abstracts & 5,183\\
+All claims in the query file & 1,109\\
+BEIR train queries & 809\\
+BEIR test queries & 300\\
+Positive test document judgments & 339\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Download, Splits, and Integrity}
+The dataset is downloaded from the official BEIR distribution\cite{beirdata}. We check its published archive MD5 and record SHA-256 values for the archive and individual input files. The loader rejects duplicate document or query IDs, unresolved judgment references, and overlapping train/test query IDs. The counts in Table~\ref{tab:data} are computed from the downloaded files. Evaluation uses the complete corpus, without a sampled collection or a preselected relevant candidate set.
+
+All 300 BEIR test queries participate. The 809 train queries are also downloaded, but are not used for training, demonstrations, or parameter selection. The term ``test'' denotes the BEIR retrieval split, which must not be confused with SciFact's original hidden-label test set. Public judgments need not exhaust all relevant papers. Metrics treat unjudged documents as nonrelevant, while case descriptions refer to them as unjudged rather than asserting that humans have established their irrelevance.
+
+\subsection{What the Generator Can See}
+The generator receives only the original claim text and fixed instructions. Split files are consulted for query IDs to select the public evaluation set. Evidence IDs, relevance scores, abstracts, and additional annotation metadata in the query file are never placed in the prompt. Real-corpus retrieval happens after generation, and every generative variant uses the same cached pseudo-document for a query.
+
+This boundary prevents target labels from directly constructing the expansion. It does not establish that the public benchmark, related claims, or source papers were absent from pretraining. ``No relevance labels are provided at generation time'' is an inspectable implementation property; ``the model has never encountered this knowledge'' is not. Zero-shot prompting alone cannot justify the latter statement.
+
+\section{Methods and Implementation}
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}[node distance=6mm]
+\node[box,text width=20mm] (q) {Scientific\\claim $q$};
+\node[box,text width=34mm,right=of q] (g) {Fixed local generator\\claim and instruction only};
+\node[box,text width=28mm,right=of g] (h) {Pseudo-abstract $h$\\cached by query};
+\node[box,text width=31mm,right=of h] (m) {$h$, $q+h$,\\$5q+h$, $10q+h$};
+\node[box,text width=23mm,right=of m] (r) {One BM25 index\\real documents};
+\draw[arr] (q)--(g);\draw[arr] (g)--(h);\draw[arr] (h)--(m);\draw[arr] (m)--(r);
+\draw[arr,dashed] (q.south) -- ++(0,-8mm) -| (m.south);
+\node[box,text width=50mm,below=12mm of h] (base) {Controls: original-query BM25\\and TF-IDF feedback from initial results};
+\node[box,text width=41mm,below=12mm of r] (eval) {Top-100 ranks and per-query metrics\\judgments used for evaluation only};
+\draw[arr] (base.east)-|(r.south);\draw[arr] (r)--(eval);
+\end{tikzpicture}}
+\caption{Controlled workflow. Pseudo-abstracts do not enter the corpus. The generator is not given target abstracts as context; all variants share the same corpus and generation cache.}
+\Description{A claim produces one cached pseudo-abstract, which is combined with differently weighted original queries and searched against one BM25 index before evaluation.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Preprocessing and Indexing}
+Document text is the title, a space, and the abstract. Both documents and queries are lowercased, split by the regular expression \texttt{[a-z0-9]+}, filtered by a fixed in-code English stop list, and processed with the NLTK Porter stemmer. The negations \texttt{no} and \texttt{not} are retained. These choices are fixed before indexing; methods do not use different analyzers, and no online NLTK corpus download is required.
+
+For each term, the posting list stores document positions and document-side BM25 contributions. The implementation is transparent rather than a claim of equivalence to Lucene or Pyserini defaults. Regex splitting and stemming can affect punctuation, identifiers, and biomedical entities. Document IDs are sorted in advance, and stable score sorting defines a deterministic order among ties. This matters when comparing saved ranks with another evaluator.
+
+\subsection{BM25 with Explicit Query Weights}
+Let $f(t,d)$ be document term frequency and $\overline L$ the mean document length. The document-side contribution is
+\begin{equation}
+ A(t,d)=\log\!\left(1+\frac{N-\mathrm{df}(t)+0.5}{\mathrm{df}(t)+0.5}\right)
+ \frac{f(t,d)(k_1+1)}{f(t,d)+k_1(1-b+b|d|/\overline L)}.
+\end{equation}
+With query-side term weight $w(t)$, scoring becomes
+\begin{equation}
+ s(w,d)=\sum_t w(t)A(t,d),\qquad k_1=1.2,\quad b=0.75.
+\end{equation}
+Original-query weights are linear term frequencies, $w_q(t)=f(t,q)$; repeated terms are neither deduplicated nor saturated. For pseudo-abstract $h$, the expansion weights are
+\begin{equation}
+ w_n(t)=n f(t,q)+f(t,h),\qquad n\in\{0,1,5,10\}.
+\label{eq:weight}
+\end{equation}
+Consequently, the implementation satisfies the exact decomposition
+\begin{equation}
+ s(w_n,d)=n\,s(w_q,d)+s(w_h,d).
+\label{eq:linear}
+\end{equation}
+The identity still holds when $q$ and $h$ share terms, because their weights add. A unit test checks it directly. This avoids an implementation in which query strings are repeated but the engine silently removes repetition. Repeating $q$ without adding $h$ only rescales its scores and does not change its ranking.
+
+Equation~\ref{eq:linear} also explains a possible drift mechanism. For a relevant document $d_a$ and a competitor $d_b$, let $\Delta_q$ and $\Delta_h$ be their original-query and pseudo-document score differences. The combined difference is $n\Delta_q+\Delta_h$. If the original query favors the desired order but expansion favors the competitor, increasing $n$ may restore the order. Conversely, if the original query lacks important terms, a large $n$ can diminish useful expansion. This is an explanation of the control parameter, not a proof that any fixed repetition count is optimal.
+
+\subsection{TF-IDF Pseudo-Relevance Feedback}
+The feedback control first searches with $q$, then selects the top three positive-score documents. For candidate terms absent from the original query, it aggregates relative within-document frequency and corpus IDF:
+\begin{equation}
+ u(t)=\sum_{d\in\mathcal{F}_q}\frac{f(t,d)}{|d|}\mathrm{IDF}(t).
+\end{equation}
+After excluding very short stems, it selects the ten highest-weight new terms. Their weights are normalized to a total mass of $0.5|q|$, while all original-query weights remain unchanged. Initial documents receive no relevance-label supervision and are not weighted by their actual relevance. If no positive-score document is available, no feedback terms are added.
+
+This deliberately simple control makes the expansion source inspectable. A negative result describes this term-selection rule and feedback strength on this dataset; it does not show that all traditional feedback methods fail. Neither the feedback parameters nor a stronger RM3-style system were optimized here. That missing comparison limits any broad claim about generative versus classical expansion.
+
+\subsection{Six Conditions and Shared Variables}
+Original-query BM25 is the reference; TF-IDF PRF is the traditional control; $n=0$ uses only the pseudo-abstract and tests discarding the original expression; $n=1$ is direct concatenation; $n=5$ is the primary setting, selected from the original Query2doc repetition choice; and $n=10$ explores stronger anchoring. Every condition returns the top 100 documents from the same collection.
+
+No condition introduces a different document encoder, candidate corpus, or reranker. Apart from the first retrieval required by PRF, the controlled differences are the source and mixture of query weights. Generated content is not inserted into the index, filtered by downstream success, or rewritten to make examples more convincing. Generation errors and instruction violations therefore remain visible in the evaluation.
+
+\section{Generation, Evaluation Protocol, and Checks}
+\subsection{Model and Observed Generations}
+We use Qwen2.5-1.5B-Instruct\cite{qwenmodel}, pinned to revision \url{989aa7980e4cf806f80c7fef2b1adb7bc71aa306}. Approximately 3.1 GB of model weights are checked against upstream Git blob/LFS hashes before local loading. Decoding is greedy with one beam, at most 128 new tokens, batch size eight, and seed 42. The formal generation session uses float16 on an RTX 4090. The prompt, software versions, and session configuration accompany the cache.
+
+The instruction requests a 60--90-word hypothetical abstract, biomedical terminology useful for locating supporting or refuting research, preservation of entities and topic, and no invented authors, titles, citations, or numerical results. The exact prompt is provided in the appendix. These are requested constraints rather than guarantees imposed by postprocessing. Outputs may be shorter or violate instructions; none is manually edited for evaluation.
+
+All 300 outputs are nonempty. Their mean length is 51.2 model tokens, and 11 reach the 128-token cap; capped outputs remain in the test set. After retrieval preprocessing, claims contain a mean of 9.53 terms and pseudo-abstracts 28.19. Thus, generation changes not only wording but also the quantity and source allocation of query-term weight.
+
+For a descriptive measure of that allocation, define
+\begin{equation}
+ \rho_n(q)=\frac{n|q|}{n|q|+|h|}.
+\end{equation}
+The mean per-query fraction is approximately 28.2\%, 63.0\%, and 76.2\% for $n=1,5,10$. This counts mass by source channel, including overlaps, rather than measuring the original channel's actual share of BM25 scores. IDF and document matches still control contributions. A common repetition count therefore does not create an identical effective expansion strength for every query.
+
+\subsection{Prespecified Comparison and Metrics}
+Before formal generative results are produced, the primary comparison is fixed as $n=5$ versus original-query BM25 on nDCG@10. Baselines have been inspected, but generative test outcomes do not determine changes to the prompt, $k_1$, $b$, or repetition counts. This is a local protocol rather than a public preregistration. The other conditions are exploratory ablations, and the highest test score is not used to declare an optimal parameter.
+
+For relevance grade $r_i$ at rank $i$, we use
+\begin{equation}
+ \mathrm{DCG}@10=\sum_{i=1}^{10}\frac{2^{r_i}-1}{\log_2(i+1)},\qquad
+ \ndcg@10=\frac{\mathrm{DCG}@10}{\mathrm{IDCG}@10}.
+\end{equation}
+The present judgments are binary, but the ideal ranking accounts for all judged relevant documents of the query. MRR@10 is the reciprocal rank of the first relevant result within ten, or zero if none is present. Recall@10 and Recall@100 measure the fraction of judged relevant documents retrieved at each depth. All four metrics are macro-averaged across the same 300 queries on a 0--1 scale.
+
+Head ranking and candidate recall answer different questions. nDCG is pertinent when a reader inspects only a few papers, while deeper recall matters when a reranker will process candidates. Reporting only the improved metric would hide this distinction. In particular, higher Recall@100 must not be presented as evidence that the first few results have become better.
+
+\subsection{Paired Uncertainty and Independent Verification}
+For each query, we compute $\delta_q=\ndcg_{\mathrm{method}}(q)-\ndcg_{\mathrm{BM25}}(q)$ and count improvements, ties, and regressions. Absolute differences at most $10^{-12}$ are ties. With seed 42, query indices are resampled with replacement 10,000 times, preserving the pairing between methods. The 2.5th and 97.5th percentiles of the resampled mean differences form a 95\% interval.
+
+The interval describes query-sample variability, not changes in models, prompts, or datasets. Related claims may violate query independence. Exploratory comparisons are not adjusted for multiple testing. We emphasize the primary comparison and distinguish an interval excluding zero from guaranteed improvement across applications.
+
+Eleven unit tests cover hand-calculated BM25 scores, linear query repetition, feedback mass, negation retention, multiple-relevant-document metrics, and stale or missing caches. The pytrec-eval-terrier implementation\cite{treceval} independently checks all 7,200 per-query metric values across the six conditions, with a maximum absolute discrepancy of $1.11\times10^{-16}$. To preserve the saved tie order, ranks are encoded as strictly decreasing scores for the reference evaluator. MRR@10 is checked by truncating rankings to ten before reciprocal-rank evaluation.
+
+\section{Results on the Full Test Set}
+\begin{table*}[t]
+\caption{Observed results on the complete SciFact test split. Methods share one corpus, analyzer, index, and generation cache. Scores are on a 0--1 scale. Pseudo-only BM25 is not HyDE.}
+\label{tab:main}
+\centering\begin{tabular}{lrrrr}\toprule
+Method & nDCG@10 & MRR@10 & Recall@10 & Recall@100\\\midrule
+\tabledata{generated/results_en.tex}
+\bottomrule\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/outcomes_en.pdf}
+\caption{Head ranking and candidate coverage respond differently to expansion. Pseudo-only retrieval improves deeper recall but reduces nDCG. Direct concatenation has higher Recall@100 than the more strongly anchored conditions.}
+\Description{Bar plots show all six methods' nDCG10 and Recall100, demonstrating that maximum candidate recall is not the same as maximum head-ranking quality.}
+\label{fig:main}
+\end{figure*}
+
+\subsection{Average Gain of the Primary Method}
+Table~\ref{tab:main} reports nDCG@10 of 0.6867 for original-query BM25 and 0.7045 for $n=5$. The absolute gain is 0.0178, or about 1.78 points on a 0--100 scale and a 2.59\% relative increase. MRR@10 increases from 0.6493 to 0.6656, and Recall@10 from 0.8243 to 0.8493. These consistent head-metric directions support a mean benefit for generative expansion under the fixed configuration.
+
+The primary paired interval is $[0.0050,0.0311]$, excluding zero. This is evidence on the same sampled test claims rather than an unconditional domain-general result. Mean gains do not remove individual harm: 41 queries improve, 237 tie, and 22 deteriorate. A regression rate of 7.33\% means that an application still has to account for damaged individual information needs even when its average metric improves.
+
+\subsection{Negative Controls: Discarding the Query and Feedback}
+Pseudo-only retrieval reaches nDCG@10 of 0.6145, a decrease of 0.0722, although Recall@100 increases from 0.9309 to 0.9477. Generated terms can bring more evidence into a deep candidate set while failing to place it near the top. This directly challenges the simple strategy of replacing the query with a longer abstract. It does not challenge HyDE's different embedding-based mechanism, which is not tested here.
+
+TF-IDF PRF produces nDCG@10 of 0.6269, with 43 improved queries and 89 regressions. Recall@10 changes only slightly, but MRR@10 falls from 0.6493 to 0.5655, suggesting that the position of the first judged relevant result is a major source of damage. Terms extracted from real initial documents are thus also capable of drift. Because feedback parameters and stronger feedback models are not systematically tuned, this comparison cannot establish universal superiority of generation over classical expansion.
+
+\subsection{Anchoring Benefits and Costs}
+Direct concatenation, $n=1$, obtains nDCG@10 of 0.6924, with a difference interval against BM25 of $[-0.0160,0.0278]$. At $n=5$, the mean is higher and the number of regressions against BM25 falls from 39 to 22. However, the paired $n=5$ versus $n=1$ mean difference is 0.0121 with interval $[-0.0035,0.0278]$. It includes zero, so the current experiment does not confirm a mean advantage of five repetitions over one.
+
+At $n=10$, nDCG@10 is 0.7036, close to $n=5$. Regressions decrease further to 17, but improvements also fall from 41 to 34. Stronger anchoring does not preserve every benefit while removing only mistakes; it makes the ranking more similar to the original-query ranking. Three preset nonzero weights and no independent validation search are insufficient to establish that the largest observed point estimate is the optimal repetition count.
+
+Recall@100 is highest at $n=1$, at 0.9493, compared with 0.9393 at $n=5$. Figure~\ref{fig:main} illustrates this objective tradeoff: anchoring improves the head and reduces some regressions, but may give up deep candidate coverage. The preferred condition depends on whether the system reranks results and how many documents a user inspects, rather than on one universally preferred scalar summary.
+
+\begin{table*}[t]
+\caption{Paired nDCG@10 changes relative to BM25. The $n=5$ comparison is primary; other intervals are exploratory and not corrected for multiple comparisons.}
+\label{tab:paired}
+\centering\begin{tabular}{lrr rrr}\toprule
+Method & Mean change & 95\% bootstrap interval & Win & Tie & Loss\\\midrule
+\tabledata{generated/comparisons_en.tex}
+\bottomrule\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/risk_en.pdf}
+\caption{Mean-difference intervals and individual query outcomes jointly characterize expansion. Most queries tie; stronger query weighting decreases both improvements and regressions rather than providing a cost-free correction.}
+\Description{Five methods' paired mean-difference intervals appear alongside stacked counts of improved, tied, and degraded queries relative to BM25.}
+\label{fig:risk}
+\end{figure*}
+
+\subsection{Descriptive Strata by Baseline Performance}
+After evaluation, we group queries by their baseline scores: 157 are perfect, 97 lie strictly between zero and one, and 46 are zero. Table~\ref{tab:strata} is a post-hoc description. Its label-defined groups are unavailable at serving time and cannot directly decide which queries to expand.
+
+Perfect baseline queries have no improvement headroom. Under $n=1,5,10$, respectively 14, 7, and 3 of these queries deteriorate, and their group means approach one as anchoring increases. In contrast, the zero-score group's means are 0.0876, 0.0508, and 0.0328. Stronger anchoring reduces the chance of recovering from an original-query miss. The partially successful group has its highest observed mean at $n=5$, still a descriptive property of these samples rather than a confirmed optimum.
+
+These strata clarify why reducing regressions and increasing benefits need not coincide. When an original query already works well, extra context mainly creates an opportunity for disturbance. When its expression is insufficient, disturbance can create new matching paths. A future selective-expansion method would need to estimate this distinction without observing target test relevance, rather than using the table's label-defined groups as directly available features.
+
+\begin{table*}[t]
+\caption{Post-hoc mean nDCG@10 by original BM25 performance: perfect equals 1, partial lies in $(0,1)$, and zero equals 0. The groups use judgments and are explanatory only.}
+\label{tab:strata}
+\centering\begin{tabular}{lrrrrr}\toprule
+Baseline stratum & Queries & BM25 & $n=1$ & $n=5$ & $n=10$\\\midrule
+\tabledata{generated/strata_en.tex}
+\bottomrule\end{tabular}
+\end{table*}
+
+\section{Cases: Useful Context and Concrete Drift}
+Cases are selected by sorted score differences to illustrate large gains, regressions, and recoveries with stronger anchoring. They are not a representative sample or a manually labeled population-wide error taxonomy. All quoted generation details come from saved model outputs. The project evaluates evidence retrieval, not the medical or biological truth of the claims.
+
+\subsection{Terminology Additions and Contradicting Evidence}
+Query 1099 is ``Statins decrease blood cholesterol.'' BM25 ranks judged document 7662206 third; $n=1,5,10$ all rank it first, increasing nDCG from 0.5000 to 1.0000. The pseudo-abstract introduces LDL, cholesterol synthesis, and HMG-CoA reductase, giving a richer research context than the original sentence. This is consistent with the vocabulary-completion account, but a changed ranking alone cannot identify the causal contribution of every new term.
+
+The same output also supplies a 20\%--30\% numerical claim despite the instruction against invented numerical results. We record it as an instruction-compliance issue, not as an endorsed scientific estimate. Successful retrieval can coexist with unreliable generation. Finding a relevant paper does not make the intermediate pseudo-abstract suitable for presentation as an evidence-based answer.
+
+Query 1370 states ``Vitamin D deficiency is unrelated to birth weight.'' Its pseudo-abstract instead describes a possible relationship, yet the judged document moves from rank three to one. There is no evaluation contradiction: supporting and refuting evidence are both relevant to scientific claim retrieval. A change in stance can still help locate the same relationship. Error analysis must therefore distinguish a topic change from a polarity change rather than declaring every contradiction a retrieval failure.
+
+\subsection{Abbreviation Reinterpretation and Added Mechanisms}
+For query 198, ``CCL19 is absent within dLNs,'' the model expands dLNs as ``de novo lymph nodes'' and adds a general immune-response account. BM25 ranks judged document 2177022 first. Pseudo-only retrieval places it at 93, $n=1$ at 8, $n=5$ at 3, and $n=10$ at 2. Added context can weaken the effective influence of the precise original terms, and higher query weight only partly restores the desired ordering.
+
+The observation does not, on its own, establish a medically authoritative interpretation of the abbreviation. What is directly inspectable is that the model adds an unprovided interpretation and that the ranking changes. Establishing which word causes the movement would require deletion or replacement interventions. The present case study does not perform that causal isolation.
+
+Query 1303 is ``Tirasemtiv has no effect on fast-twitch muscle.'' The generated account introduces AMPK, exercise training, and fiber composition, whereas judged abstract 12631697 discusses a fast-skeletal-troponin activator. BM25 ranks it first, and all three concatenation weights rank it second. The directly verifiable mismatch is between mechanisms described in the generated text and the target abstract, together with a regression not eliminated by stronger anchoring. We do not interpret the generated narrative as an actual experimental report.
+
+\subsection{Changed Qualifiers and Recoveries}
+Query 859 concerns normal expression of RUNX1. Its pseudo-abstract introduces overexpression and general cancer prognosis, changing an important qualifier. Judged paper 1982286 concerns tumor-suppressor activity in a specific disease context. Its rank changes from two under BM25 to 27 under $n=1$, then returns to two with $n=5$ and $n=10$. Retaining an entity name is therefore insufficient to ensure retention of the information need: expression level and context may also matter.
+
+For query 1202, the judged document moves from rank one under BM25 to five under direct concatenation, then back to one under $n=5$. General inflammatory and immune-cell context gives unjudged competitors additional matching signals. Together, these cases show that anchoring can restore some rankings without establishing that the system has recognized and corrected the generator's scientific mistakes.
+
+Complete claims, generations, judged IDs, and top-three result lists for all six cases appear in \texttt{results/full/cases.md}. Failure cases are not removed from the formal evaluation, and the prompt is not revised in response before recomputing the main table. Cases explain the frozen observations rather than presenting examples selected after repeated optimization on the same test labels.
+
+\section{Cost and Reproducible Deliverables}
+\subsection{Separating Generation from Search}
+The formal session generates 300 pseudo-abstracts in 98.67 seconds, an amortized 0.329 seconds per query. Model loading takes about 3.25 seconds, and weight download is excluded. Amortized batch time is not online single-request latency and does not include all external work for prompt construction, tokenization, and writing output. Shared-machine load also affects timing, so these measurements are not service-throughput guarantees.
+
+Recorded mean search times are approximately 0.44 ms for BM25, 0.86 ms for $n=5$, and 1.73 ms for PRF. PRF includes its initial retrieval and feedback construction; other search timings exclude generation and index building. A small corpus, Python implementation, and tokenization caches all influence these values. They should not be directly compared to the original Query2doc paper's search-engine timings. The defensible observation is about cost composition: generation adds work, and extra terms also add work at the retrieval stage.
+
+Caching can move generation cost to the first encounter with a repeated query. Unique requests retain the generation wait. Our caches reproduce the study; production hit rates and deployment gains are not measured.
+
+\subsection{Two Levels of Reproduction}
+The first level uses the 300 saved pseudo-documents, the downloaded dataset, and the basic Python dependencies. It needs neither the model nor a GPU and permits exact verification of reported retrieval scores. The second level regenerates text with the pinned model and recorded prompt, batch size, decoding, and precision. Different hardware or software can still change generated wording; greedy decoding is not a sufficient guarantee of byte-identical output.
+
+Each cached record stores its original query, generated text, token count, and cap status. Session metadata stores the model revision, prompt, environment, and generation timing. The pipeline rejects changed query text, duplicate IDs, missing generations, and mismatched cache configurations. It never silently evaluates only the successful subset. Formal outputs contain 30,000 TREC rows per method, covering 1,800 query--method rankings, from which all four metrics and comparisons can be recomputed.
+
+The manifest hashes inputs, expansions, and retrieval source files. Verification checks coverage, ranking depth, exported metric consistency, and bootstrap reproducibility. The independent reference check prevents correctness claims from relying only on repeated calls to the same evaluator. Model weights, virtual environments, and raw data are omitted from Git, while download code, attribution sources, generations, rankings, and report sources are included.
+
+\section{Limitations and Next Steps}
+\subsection{Statistical and Benchmark Boundaries}
+Three hundred queries in one scientific collection do not cover all retrieval needs. Related claims may make an independent-query bootstrap interpretation optimistic; a future analysis could resample identified claim families or source groups. Multiple exploratory weight comparisons also cannot be treated as independent confirmatory findings. In particular, the $n=5$ versus $n=1$ interval already includes zero.
+
+Incomplete judgments limit both metrics and cases. Some unjudged papers may genuinely concern the topic, so their appearance near the top does not demonstrate that they are useless. The study follows the public qrels and measures retrieval of judged evidence, not exhaustive scientific relevance. Nor can finding an existing paper be equated with verifying a claim's truth or establishing sufficient evidence for it.
+
+\subsection{Limited Model and Method Coverage}
+Only one 1.5B model, one prompt, and one deterministic generation condition are used. This is insufficient to separate effects of scale, phrasing, and domain knowledge. Mean output length differs from the prompt target, and some outputs contain prohibited numerical details. Prompt constraints are not output guarantees. Future experiments could compare generators, prompts, and lengths on a separate validation set before freezing choices for a new test evaluation.
+
+The implementation prioritizes transparent control over search optimization. Strong feedback methods, dense retrieval, reranking, and matched Query2doc generation conditions are absent. Claims of its published gain magnitude, superiority to HyDE, or state-of-the-art performance would be unsupported. The supported scope is how generated context and original-query weight interact in this constrained implementation.
+
+\subsection{From Explanations to Tested Improvements}
+The cases motivate abbreviation preservation, qualifier checking, and selective expansion. Directly modifying the prompt after inspecting these test errors and reporting improved scores on the same test set would weaken the evidence. A next study should establish a validation split, design rules without target test labels, and evaluate them on new held-out queries.
+
+Equation~\ref{eq:linear} also motivates term-contribution decomposition and deletion interventions to test whether a few high-IDF additions drive a ranking reversal. Another option is combining original and expanded result lists instead of mixing only term weights. These are proposals derived from the observations, not implemented improvements whose benefits have already been measured.
+
+\section{Conclusion}
+This project turns a reading on pseudo-document expansion into a fixed-corpus scientific evidence-retrieval experiment. A local Qwen2.5-1.5B-Instruct generator and explicit-query-weight BM25 increase nDCG@10 from 0.6867 to 0.7045 with the prespecified $n=5$ condition across all 300 test queries. The primary interval excludes zero, yet 22 queries regress. Pseudo-only retrieval and the simple feedback control both reduce head-ranking quality, showing that expansion content cannot simply replace the original expression.
+
+Higher original-query weight restores some case rankings while sacrificing some zero-score recoveries and deeper recall. Five repetitions have a higher point estimate than direct concatenation, but the paired interval does not confirm their mean advantage. The supported conclusion is conditional complementarity, rather than a universal repetition optimum. Saved generations, complete rankings, source hashes, and independent metric checks make that conclusion traceable to an actual experiment.
+
+\appendix
+\section{Fixed Prompt and Reproduction Entry Points}
+The system instruction is: \emph{You write hypothetical scientific abstracts for a literature retrieval system.} The full user instruction below substitutes the claim for \texttt{\{query\}}:
+\begin{quote}\small
+Write a short hypothetical scientific abstract (60--90 words) relevant to the claim below. Include biomedical terminology and alternative expressions that would help find research supporting or refuting the claim. Preserve the entities and the topic. Do not invent paper titles, author names, citations or numerical results. Output only the abstract, without a preamble. This text is a search aid, not factual evidence.\par
+Claim: \texttt{\{query\}}
+\end{quote}
+
+The initial frozen retrieval implementation is commit \texttt{32e9037}. After installing \texttt{requirements.txt} and downloading the dataset, \texttt{bash run\_experiment.sh} recomputes retrieval, analysis, and integrity checks from the repository root. Independent evaluation additionally installs \texttt{requirements-validation.txt} and runs \texttt{python -m qe\_ir.verify\_reference}. Reusing the cache does not train a generator or call a paid generation API.
+
+The script \texttt{reports/build\_assets.py} refreshes manuscript tables and figures from frozen CSV outputs and the cache. Reports compile with XeLaTeX, BibTeX, and the official \texttt{acmart} class in two-column \texttt{sigconf} layout. The \texttt{nonacm} option identifies a course report rather than an ACM publication. Body size, column width, and margins are not altered to increase page count. Dataset attribution, dependencies, revisions, and complete commands are recorded in the repository README and associated artifacts.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\end{document}
