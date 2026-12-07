@@ -5,3 +5,5 @@ data/
 models/
 .cache/
 report_build/
+presentation_build/
+missfont.log

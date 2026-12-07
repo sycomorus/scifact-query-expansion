@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "pages": 14,
+  "main_slides": 12,
+  "backup_slides": 2,
+  "suggested_seconds": 600,
+  "aspect_ratio": "16:9",
+  "all_fonts_embedded": true,
+  "overfull_boxes": 0,
+  "pdf_sha256": "4677ab7bf840aa9ac31c52274a4d0a2fd3a33d111aee66470f886ee6507d857e",
+  "source_archive_sha256": "eb5a3489a1658a5a7407f4ef1de55638e9467998c0653e3cfdc9fcf0a5e3503d",
+  "source_sha256": {
+    "slides.tex": "5bece1cd961aefbc6dae21b68c943a36387c3f9c9c30387973bf55710bbf9a8b",
+    "theme.tex": "f58da5004b9092dbbfacbd65abca80b4bac47ca769c5a8eba0859d0c0173ec22"
+  },
+  "characters_per_slide": [
+    151,
+    277,
+    246,
+    372,
+    305,
+    461,
+    404,
+    394,
+    378,
+    292,
+    247,
+    217,
+    568,
+    331
+  ]
+}

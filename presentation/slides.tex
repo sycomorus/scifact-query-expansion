@@ -1,0 +1,225 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\input{theme}
+\input{generated/values}
+\title{科学证据检索中的\\生成式查询扩展}
+\subtitle{保留原查询，能否减少查询漂移？}
+\author{周泽同\quad BY2606612}
+\date{《信息检索原理》课程项目}
+\begin{document}
+
+\begin{frame}
+  \vspace{4mm}
+  {\color{teal}\large 信息检索原理\enspace /\enspace 课程项目}\par
+  \vspace{5mm}
+  {\fontsize{29}{37}\selectfont\bfseries 科学证据检索中的\par 生成式查询扩展}\par
+  \vspace{4mm}
+  {\large 保留原查询，能否减少查询漂移？}\par
+  \vspace{6mm}
+  \textcolor{muted}{周泽同\quad BY2606612}\par
+  \vspace{2mm}
+  {\small\textcolor{muted}{BEIR SciFact\quad /\quad Qwen2.5-1.5B\quad /\quad BM25}}
+\end{frame}
+
+\begin{frame}{论断很短，证据可能用另一套表达}
+  \messagebox{\subtle{原始论断}\par\vspace{1mm}
+    \large Statins decrease blood cholesterol.}
+  \vspace{4mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.46\textwidth}
+      \emphcolor{原查询包含}\par\vspace{2mm}
+      statins\par blood cholesterol
+    \column{.49\textwidth}
+      \emphcolor{相关语境还可能包含}\par\vspace{2mm}
+      LDL\par cholesterol synthesis
+  \end{columns}
+  \vspace{5mm}
+  \large 生成一段伪摘要，\emphcolor{补充可用于匹配的词语}。
+\end{frame}
+
+\begin{frame}{把阅读主题变成一个可评测的任务}
+  \large 输入科学论断，返回\emphcolor{支持或反驳它的真实文献}。
+  \vspace{3mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.31\textwidth}\metriccard{5,183}{篇文献}{标题 + 摘要}
+    \column{.31\textwidth}\metriccard{300}{条测试查询}{完整 test 划分}
+    \column{.31\textwidth}\metriccard{339}{条相关标注}{BEIR SciFact}
+  \end{columns}
+  \vspace{5mm}
+  \begin{itemize}\setlength{\itemsep}{2mm}
+    \item 伪摘要能否改善证据排名？
+    \item 原查询权重如何改变收益与退化？
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{先生成伪摘要，再检索真实文献}
+  \centering
+  \begin{tikzpicture}[node distance=5mm]
+    \node[stage,text width=17mm] (q) {论断 $q$};
+    \node[stage,text width=31mm,right=of q] (llm) {本地 Qwen\par 生成伪摘要 $h$};
+    \node[stage,text width=25mm,right=of llm] (mix) {组合查询\par $nq+h$};
+    \node[stage,text width=25mm,right=of mix] (ir) {固定 BM25\par 真实文献库};
+    \draw[flow] (q)--(llm);\draw[flow] (llm)--(mix);\draw[flow] (mix)--(ir);
+    \draw[flow,dashed] (q.south) -- ++(0,-6mm) -| (mix.south);
+  \end{tikzpicture}
+  \vspace{5mm}
+  \[
+    \boxed{s(nq+h,d)=n\,s(q,d)+s(h,d)}
+  \]
+  \vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}\emphcolor{$n$ 越大}\par 原查询的相对影响越强
+    \column{.48\textwidth}\emphcolor{生成阶段}\par 只给论断，不给证据或标签
+  \end{columns}
+\end{frame}
+
+\begin{frame}{固定索引与生成内容，只改变查询表示}
+  \begin{columns}[T,onlytextwidth]
+    \column{.42\textwidth}
+      \emphcolor{两个对照}\par\vspace{3mm}
+      \textbf{BM25}\par 原查询 $q$\par\vspace{3mm}
+      \textbf{TF-IDF PRF}\par 从首轮结果中提取扩展词
+    \column{.53\textwidth}
+      \emphcolor{四种生成式输入}\par\vspace{1mm}
+      \renewcommand{\arraystretch}{1.22}
+      \begin{tabular}{ll}
+        仅伪文档 & $h$\\
+        直接拼接 & $q+h$\\
+        \textcolor{teal}{预设主方法} & \textcolor{teal}{$5q+h$}\\
+        更强锚定 & $10q+h$
+      \end{tabular}
+  \end{columns}
+  \vspace{4mm}
+  \messagebox{主指标：\textbf{nDCG@10}，评价前十篇的排序质量。\par
+    补充指标：MRR@10、Recall@10、Recall@100。}
+\end{frame}
+
+\begin{frame}{预设主方法提高了平均排序质量}
+  \centering
+  \includegraphics[width=.98\textwidth]{figures/main_results.pdf}
+  \vspace{1mm}
+  \messagebox{\emphcolor{\BMScore{} $\rightarrow$ \MainScore}\quad
+    平均差值 \emphcolor{\MainDelta}\par
+    {\small $n=5$ 对 BM25：95\% 配对区间 $[\PrimaryLow,\PrimaryHigh]$。}}
+\end{frame}
+
+\begin{frame}{权重增加后的均值更高，差异尚不确定}
+  \begin{columns}[T,onlytextwidth]
+    \column{.60\textwidth}
+      \emphcolor{$n=5$ 相对 $n=1$}\par
+      \small nDCG@10 的平均差与 95\% 配对区间\par
+      \includegraphics[width=\linewidth]{figures/weight_interval.pdf}
+      \normalsize 区间跨零，\textbf{不足以确认平均优势}。
+    \column{.35\textwidth}
+      \emphcolor{候选召回也会变化}\par\vspace{3mm}
+      \renewcommand{\arraystretch}{1.4}
+      \begin{tabular}{lr}
+        & Recall@100\\\midrule
+        $n=1$ & \NOneRecall\\
+        $n=5$ & \NFiveRecall
+      \end{tabular}
+  \end{columns}
+  \vspace{4mm}
+  \subtle{前排排序与较深召回，可能需要不同的权衡。}
+\end{frame}
+
+\begin{frame}{均值改善，仍有查询退化}
+  \centering
+  \includegraphics[width=.98\textwidth]{figures/query_outcomes.pdf}
+  \vspace{1mm}
+  \messagebox{相对 BM25，$n=5$ 仍有 {\color{rust}\bfseries \MainLoss{} / 300 条}查询退化。}
+\end{frame}
+
+\begin{frame}{同样是扩展，结果可以相反}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \emphcolor{补充专业语境}\par\vspace{2mm}
+      {\small Statins decrease blood\par cholesterol.}\par\vspace{3mm}
+      \messagebox{新增表达\par\small LDL\par HMG-CoA reductase}
+      \vspace{3mm}
+      证据名次：\enspace{\Large\color{teal}\bfseries $3\ \rightarrow\ 1$}
+    \column{.48\textwidth}
+      {\color{rust}\bfseries 加入未经给出的解释}\par\vspace{2mm}
+      {\small CCL19 is absent\par within dLNs.}\par\vspace{3mm}
+      \messagebox{模型自行扩写\par\small dLNs $\rightarrow$\par de novo lymph nodes}
+      \vspace{3mm}
+      证据名次：\enspace{\Large\color{rust}\bfseries $1\ \rightarrow\ 3$}
+  \end{columns}
+  \vspace{1mm}
+  {\small\subtle{均为 $n=5$ 的真实案例；伪摘要只用于搜索，不作为事实证据。}}
+\end{frame}
+
+\begin{frame}{更强锚定，同时减少退化与恢复机会}
+  \vspace{2mm}
+  \centering
+  \renewcommand{\arraystretch}{1.7}
+  \begin{tabular}{lccc}\toprule
+    & $n=1$ & $n=5$ & $n=10$\\\midrule
+    满分查询中的退化数 & \PerfectLossOne & \PerfectLossFive & \PerfectLossTen\\
+    零分查询进入前 10 的数量 & \ZeroRecoveryOne & \ZeroRecoveryFive & \ZeroRecoveryTen\\\bottomrule
+  \end{tabular}
+  \vspace{2mm}
+  \messagebox{原本表现好的查询得到更多保护；\par
+    原本未命中的查询，也可能失去新的匹配机会。}
+  \vspace{3mm}
+  {\small\subtle{按 BM25 表现事后分组：满分 \PerfectCount{} 条，零分 \ZeroCount{} 条。}}
+\end{frame}
+
+\begin{frame}{新增成本主要在生成，缓存便于复现}
+  \begin{columns}[T,onlytextwidth]
+    \column{.32\textwidth}\metriccard{\GenerationSeconds{} s}{生成 300 条}{批量总耗时}
+    \column{.31\textwidth}\metriccard{300 条}{生成文本已保存}{复现检索无需 GPU}
+    \column{.31\textwidth}\metriccard{7,200}{指标独立核对}{与 trec\_eval 一致}
+  \end{columns}
+  \vspace{5mm}
+  \begin{itemize}\setlength{\itemsep}{2mm}
+    \item 批量生成时间不等于在线单请求延迟。
+    \item 目前只验证了一个数据集、一种小模型和一份提示。
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{结论：扩展有价值，原始意图仍需保留}
+  \begin{itemize}\setlength{\itemsep}{4mm}
+    \item \textbf{有条件的收益}\quad 预设 $n=5$ 改善了平均排名。
+    \item \textbf{保留原查询}\quad 仅伪摘要明显降低头部排序。
+    \item \textbf{不只看均值}\quad 退化、召回和生成成本同样重要。
+  \end{itemize}
+  \vspace{5mm}
+  \begin{columns}[c,onlytextwidth]
+    \column{.79\textwidth}
+      \emphcolor{代码、生成缓存与中英文报告}\par
+      {\small\href{https://github.com/sycomorus/scifact-query-expansion}{github.com/sycomorus/scifact-query-expansion}}
+    \column{.17\textwidth}
+      \qrcode[height=18mm]{https://github.com/sycomorus/scifact-query-expansion}
+  \end{columns}
+\end{frame}
+
+\appendix
+\backupframetrue
+\begin{frame}[noframenumbering]{备份：完整指标}
+  \centering
+  {\small
+  \renewcommand{\arraystretch}{1.14}
+  \begin{tabular}{lrrrr}\toprule
+    方法 & nDCG@10 & MRR@10 & R@10 & R@100\\\midrule
+    \tabledata{generated/full_results.tex}
+    \bottomrule
+  \end{tabular}}\par
+  \vspace{1mm}
+  \small
+  nDCG：头部排序；MRR：首次命中；Recall：覆盖。\par
+  95\% 区间：10,000 次查询配对重采样。
+\end{frame}
+
+\begin{frame}[noframenumbering]{备份：方法边界与参考资料}
+  \messagebox{本项目是 Query2doc 风格实验，不是原论文的严格复现。\par
+    未实现 HyDE；仅伪文档 BM25 不能代表 HyDE。}
+  \vspace{3mm}
+  {\small
+  \begin{itemize}\setlength{\itemsep}{2mm}
+    \item Wang et al.\ (2023). \emph{Query2doc}. EMNLP.
+    \item Gao et al.\ (2023). \emph{HyDE}. ACL.
+    \item Wadden et al.\ (2020). \emph{SciFact}. EMNLP.
+    \item Thakur et al.\ (2021). \emph{BEIR}. NeurIPS Datasets and Benchmarks.
+  \end{itemize}}
+\end{frame}
+\end{document}

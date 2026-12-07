@@ -15,6 +15,15 @@ GitHub 仓库：[sycomorus/scifact-query-expansion](https://github.com/sycomorus
 
 在项目根目录执行 `bash build_reports.sh` 可重新编译两版并检查均不少于 6 页。表格和图的生成输入来自已保存的真实实验，不需要为编译报告重新调用模型。
 
+约 10 分钟的中文展示使用 Beamer + LaTeX 制作，16:9，12 页主讲 + 2 页备份：
+
+- [展示 PDF](output/query_expansion_presentation.pdf)
+- [页面总览](output/presentation_overview.png)
+- [展示源码包](output/presentation_sources.zip)
+- [建议节奏与编译说明](presentation/README.md)
+
+执行 `bash build_presentation.sh` 可重新编译展示；已附矢量图和数据宏，无需模型或 GPU。
+
 ## 选题理由与边界
 
 阅读报告已经讨论了词汇不匹配、伪文档、原查询与扩展的权重平衡，以及 SciFact 上领域迁移的正负收益。因此，本项目选择 Query2doc 的稀疏检索路线，将报告中的机制分析变成一个可以运行、可以观察失败案例的实验。

@@ -1,0 +1,56 @@
+\usepackage[scheme=plain,fontset=none]{ctex}
+\setmainfont{TeX Gyre Heros}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{TeX Gyre Cursor}
+\setCJKmainfont{Noto Sans CJK SC}
+\setCJKsansfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\usepackage{amsmath,booktabs,tikz,qrcode}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usefonttheme{professionalfonts}
+\definecolor{ink}{HTML}{17394D}
+\definecolor{teal}{HTML}{228578}
+\definecolor{muted}{HTML}{71818D}
+\definecolor{pale}{HTML}{F1F5F7}
+\definecolor{rust}{HTML}{C16C52}
+\definecolor{line}{HTML}{D9E2E7}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{frametitle}{fg=ink,bg=white}
+\setbeamercolor{block title}{fg=ink,bg=pale}
+\setbeamercolor{block body}{fg=ink,bg=pale}
+\setbeamercolor{message}{fg=ink,bg=pale}
+\setbeamerfont{frametitle}{size=\LARGE,series=\bfseries}
+\setbeamerfont{block title}{size=\normalsize,series=\bfseries}
+\setbeamerfont{block body}{size=\normalsize}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\color{teal}\raisebox{.2ex}{\rule{.45ex}{.45ex}}}
+\setbeamertemplate{itemize subitem}{\color{teal}\textbullet}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamertemplate{frametitle}{%
+  \vspace{5mm}\insertframetitle\par\vspace{2mm}%
+  {\color{teal}\rule{10mm}{.7mm}}\vspace{1mm}}
+\newif\ifbackupframe
+\backupframefalse
+\setbeamertemplate{footline}{%
+  \hspace{9mm}\textcolor{muted}{\scriptsize 信息检索原理\enspace /\enspace 科学证据检索}%
+  \hfill\textcolor{muted}{\scriptsize\ifbackupframe 备份\else\insertframenumber\,/\,\inserttotalframenumber\fi}%
+  \hspace{9mm}\vspace{3mm}}
+\setlength{\parskip}{1.2mm}
+\newcommand{\emphcolor}[1]{{\color{teal}\bfseries #1}}
+\newcommand{\subtle}[1]{{\color{muted}#1}}
+\newcommand{\messagebox}[1]{%
+  \begin{beamercolorbox}[wd=\linewidth,sep=2.5mm]{message}#1\end{beamercolorbox}}
+\newcommand{\metriccard}[3]{%
+  \begin{beamercolorbox}[wd=\linewidth,sep=3mm]{message}
+  {\fontsize{29}{33}\selectfont\color{teal}\bfseries #1}\par
+  {\normalsize\bfseries #2}\par{\small\color{muted}#3}
+  \end{beamercolorbox}}
+\makeatletter
+\newcommand{\tabledata}[1]{\@@input{#1}}
+\makeatother
+\tikzset{stage/.style={draw=line,fill=pale,rounded corners=2pt,align=center,
+  minimum height=14mm,font=\normalsize,inner sep=2mm},
+  flow/.style={-{Stealth[length=2.3mm]},line width=1pt,teal}}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=ink,
+  pdftitle={科学证据检索中的生成式查询扩展},pdfauthor={周泽同}}

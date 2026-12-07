@@ -1,0 +1,69 @@
+{
+  "input_sha256": {
+    "results/full/summary.csv": "809d27fb119d3bff94322cf01f1489386e6da77bcf915c328757bb74763e770b",
+    "results/full/comparisons.json": "4992cfdf27277c6ec66c5d7d30fb1cdb64e764263e9f02d6c3b17caa0f708dd6",
+    "reports/generated/report_statistics.json": "512516b270321e83137de0dcfdd9957f569df7fa4327c8e352bc5417ed1e7aa0",
+    "artifacts/expansions.test.meta.json": "361355c2dd42b7927814835947a6ac674c0dcc354f27c849c9bbc465883c30de"
+  },
+  "values": {
+    "BMScore": "0.6867",
+    "MainScore": "0.7045",
+    "MainDelta": "+0.0178",
+    "PrimaryLow": "0.0050",
+    "PrimaryHigh": "0.0311",
+    "WeightDelta": "+0.0121",
+    "WeightLow": "-0.0035",
+    "WeightHigh": "0.0278",
+    "NOneRecall": "0.9493",
+    "NFiveRecall": "0.9393",
+    "MainWin": "41",
+    "MainTie": "237",
+    "MainLoss": "22",
+    "GenerationSeconds": "98.7",
+    "PerfectCount": "157",
+    "ZeroCount": "46",
+    "PerfectLoss1": "14",
+    "ZeroRecovery1": "8",
+    "PerfectLoss5": "7",
+    "ZeroRecovery5": "7",
+    "PerfectLoss10": "3",
+    "ZeroRecovery10": "5"
+  },
+  "cases": {
+    "1099": {
+      "evidence_id": "7662206",
+      "ranks": {
+        "bm25": 3,
+        "q2doc_n1": 1,
+        "q2doc_n5": 1,
+        "q2doc_n10": 1
+      }
+    },
+    "198": {
+      "evidence_id": "2177022",
+      "ranks": {
+        "bm25": 1,
+        "q2doc_n1": 8,
+        "q2doc_n5": 3,
+        "q2doc_n10": 2
+      }
+    }
+  },
+  "main_slides": 12,
+  "backup_slides": 2,
+  "timing_seconds": [
+    20,
+    45,
+    55,
+    65,
+    50,
+    60,
+    50,
+    50,
+    65,
+    55,
+    45,
+    40
+  ],
+  "strata_note": "Post-hoc groups use baseline judgments; descriptive only."
+}
