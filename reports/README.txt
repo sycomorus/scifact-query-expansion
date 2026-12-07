@@ -49,4 +49,4 @@ HyDE evaluation, an optimal repetition count, or population-wide error rates.
 
 REPOSITORY
 https://github.com/sycomorus/scifact-query-expansion
-The repository is private at the time of delivery.
+The repository is public and can be accessed without signing in.

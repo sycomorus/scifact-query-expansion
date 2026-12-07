@@ -4,7 +4,7 @@
 
 输入是英文科学论断和固定文献库，输出是排序后的真实文献。作业实现的是信息检索；不训练事实判别器，也不把生成文本作为证据答案。
 
-GitHub 仓库：[sycomorus/scifact-query-expansion](https://github.com/sycomorus/scifact-query-expansion)（私有）。
+GitHub 仓库：[sycomorus/scifact-query-expansion](https://github.com/sycomorus/scifact-query-expansion)（公开，无需登录即可访问）。
 
 中英文课程项目报告采用 ACM SIGIR 常用的 `acmart/sigconf` 双栏版式：
 
